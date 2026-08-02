@@ -437,3 +437,37 @@ pactl set-card-profile alsa_card.pci-0000_06_00.6 output:analog-stereo+input:ana
 - Zen 内核模块在 `/lib/modules/7.1.3-zen1-1-zen/`
 - 引导文件独立命名（`vmlinuz-linux-aw88399`），互不覆盖
 - GRUB 菜单里自由切换，切回 zen 即恢复原始状态
+
+---
+
+## 十四、自定义内核下 NVIDIA 独显恢复
+
+**日期**：2026-07-17
+
+### 14.1 问题
+
+切换自定义内核 `7.1.3` 后，系统默认使用核显（AMD iGPU），NVIDIA 独显未加载。检查发现：
+
+```bash
+dkms status
+# nvidia/610.43.03: 已为 6.18.38-1-lts 和 7.1.3-zen1-1-zen 编译
+# 缺少 7.1.3（当前运行的自定义内核）
+```
+
+原因：DKMS 只在安装或内核更新触发时才自动编译模块。自定义内核是手动装的，DKMS 不知道它的存在，所以没给 `7.1.3` 编译 nvidia 模块。
+
+### 14.2 解决方法
+
+```bash
+sudo dkms install -m nvidia -v 610.43.03 -k 7.1.3
+```
+
+这条命令手动触发 DKMS 为内核 `7.1.3` 编译并安装 nvidia 模块。编译完成后重启，nvidia 模块自动加载，独显恢复正常。
+
+### 14.3 原理
+
+DKMS（Dynamic Kernel Module Support）是一个框架，能在每次内核更新时自动为所有已注册的模块重新编译，确保模块与当前内核匹配。当你手动安装自定义内核时，DKMS 不会被触发，需要手动跑 `dkms install` 补齐。
+
+### 14.4 恢复 / 回滚
+
+切回 zen 内核不受影响——DKMS 已经为 `7.1.3-zen1-1-zen` 编译好了 nvidia 模块，正常加载。如果以后自定义内核版本升级，重复此命令（替换 `-k` 参数為新版本号）即可。

@@ -1,0 +1,31 @@
+AW88399 HDA 侧编解码器驱动主线化进展
+========================================
+记录时间: 2026年7月24日
+
+好消息！AW88399 HDA side-codec 驱动正在被合入 Linux 主线内核！
+
+当前状态
+--------
+2026年7月17日，Marco Giunta 向内核邮件列表提交了 [PATCH 0/8] 补丁系列，
+为联想 Legion 笔记本的 AW88399 Smart Amplifier 添加 HDA 驱动支持。
+
+维护者受理情况（非常积极）：
+  - Mark Brown (ASoC 维护者): 已提取部分补丁到 for-next 树
+  - Takashi Iwai (ALSA 维护者): 正在活跃审阅
+  - Ilpo Järvinen & Rafael Wysocki (ACPI/platform): 已回复审阅
+
+为什么能合入
+-----------
+1. 遵循成熟的 CS35L41 驱动模式，架构上无争议
+2. AWINIC 官方之前已贡献 ASoC 驱动，这次只是拆分为共享库 + HDA 驱动
+3. 联想 Legion 用户社区需求大
+
+预计时间线
+----------
+  - 2026年7-8月: v2 修订补丁，维护者审阅
+  - 2026年8月底-9月初: 合入 Linux 7.3-rc1
+  - 2026年10月: Linux 7.3 正式版发布
+
+届时主线内核将原生支持 AW88399，无需任何 DKMS 或手动补丁。
+
+PS: 固件文件 (aw88399_acf.bin) 仍需从 Windows 驱动提取或等 AWINIC 提交到 linux-firmware。
